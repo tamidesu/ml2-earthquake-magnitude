@@ -324,6 +324,23 @@ minus the QZ-only model, 95% interval over earthquakes; errors in `results/qz_fe
 - The network at 20 and 40 earthquakes was chosen close to the longest training allowed (950 of 1,000 steps). The line is
   the stronger rival at every size, so the conclusion does not depend on this.
 
+**Rules of the model comparison**, written on 26 December 2026 before the first run. It was added after the final test and
+**replaces the earlier decision not to try bigger networks**. The final models and their results do not change.
+
+- Question: is the error at 3 s limited by the CNN or by the signal?
+- Two new networks keep the inputs, the first three convolution blocks and the dense head of the CNN. Its fourth block and
+  the average over time are replaced by two GRU layers (last state is used) or by two self-attention layers with learned
+  positions (Transformer encoder, 4 heads, averaged over time).
+- Same data, loss, optimiser, early stopping, 12 trials on the same grid and 5 seeds as the CNN. If the best learning rate is at
+  the edge of the grid, one rate beyond it is added for that network, which can only favour the new network.
+- **Validation only.** STEAD test and QZ are not scored, so this comparison cannot change the final result.
+- Main comparison: new network minus CNN, paired difference of the MAE (each averaged over 5 seeds) with a 95% interval over
+  earthquakes. A network is called better if the interval is below zero, and usefully better only if the
+  difference is also at least 0.01. Smaller gains are within what the choice of the best epoch can produce.
+- Also reported: difference against B2, results without IU.SNZO, M5+, number of parameters, training time, error correlation.
+- If a network is usefully better, a wider CNN with as many parameters is trained as well before crediting the architecture.
+- If neither is usefully better, that supports the signal as the limit but does not prove it: only two networks are tried.
+
 **Error analysis:** largest errors plotted and inspected; error against magnitude, distance, signal-to-noise and
 station; test for shortcuts (does the error or prediction follow sensitivity or distance?).
 
