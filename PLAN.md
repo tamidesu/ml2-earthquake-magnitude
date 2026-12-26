@@ -3,7 +3,7 @@
 **Title:** How much can the first 3 seconds tell us? Single-station earthquake magnitude estimation from the
 vertical P-wave, and its transfer from STEAD to Kazakhstan's QZ network
 
-**Status:** data processed, Gate 1 passed with a warning, split frozen, baselines and CNN trained and scored on validation, Gate 2 passed with a small margin; final test on STEAD and QZ done once. Models are closed: no more changes. Ablation, pick shift, QZ correction and error analysis done; report drafted in `report/`, not yet matched to a rubric. Numbers below come from checks run on
+**Status:** data processed, Gate 1 passed with a warning, split frozen, baselines and CNN trained and scored on validation, Gate 2 passed with a small margin; final test on STEAD and QZ done once. Models are closed: no more changes. Ablation, pick shift, QZ correction and error analysis done; comparison with a GRU and an attention network done on validation; report drafted in `report/`, not yet matched to a rubric. Numbers below come from checks run on
 25 December 2026, unless marked *estimate*.
 
 ## 1. Questions and claims
@@ -340,6 +340,20 @@ minus the QZ-only model, 95% interval over earthquakes; errors in `results/qz_fe
 - Also reported: difference against B2, results without IU.SNZO, M5+, number of parameters, training time, error correlation.
 - If a network is usefully better, a wider CNN with as many parameters is trained as well before crediting the architecture.
 - If neither is usefully better, that supports the signal as the limit but does not prove it: only two networks are tried.
+
+**Results of the model comparison**, validation, 3 s, 5 seeds, 26 December 2026:
+
+| Model | Parameters | MAE | SD over seeds | Minus CNN (95% interval) |
+|---|---|---|---|---|
+| B2 | – | 0.297 | – | 0.0071 (0.0042 to 0.0102) |
+| CNN | 49,233 | 0.289 | 0.001 | – |
+| CNN + GRU | 70,353 | 0.290 | 0.001 | 0.0002 (−0.0013 to 0.0018) |
+| CNN + attention | 90,065 | 0.293 | 0.001 | 0.0034 (0.0015 to 0.0052) |
+
+- Neither network is better, so the wider CNN was not trained. Without IU.SNZO the picture is the same (GRU 0.000, attention 0.005).
+- One epoch took about 6 s for the CNN, 13 s for the GRU and 11 s for attention (3 CPU threads, batch 128).
+- For both networks the best learning rate was 0.003, inside the grid, so no extra rate was needed.
+- M5+ (28 records, 24 earthquakes): MAE 0.57 for the CNN, 0.66 for the GRU, 0.73 for attention, 0.65 for B2. All predict too low.
 
 **Error analysis:** largest errors plotted and inspected; error against magnitude, distance, signal-to-noise and
 station; test for shortcuts (does the error or prediction follow sensitivity or distance?).

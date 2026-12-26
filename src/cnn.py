@@ -44,14 +44,18 @@ def make_inputs(velocity, is_mb, seconds):
     return Inputs(torch.tensor(window / peak, dtype=torch.float32)[:, None], torch.tensor(scalars, dtype=torch.float32))
 
 
+def convolution_blocks(channels):
+    blocks = []
+    for before, after in zip([1] + channels, channels):
+        blocks += [nn.Conv1d(before, after, KERNEL, padding=KERNEL // 2, bias=False), nn.BatchNorm1d(after),
+                   nn.ReLU(), nn.MaxPool1d(2)]
+    return blocks
+
+
 class MagnitudeCNN(nn.Module):
     def __init__(self, dropout):
         super().__init__()
-        blocks = []
-        for before, after in zip([1] + CHANNELS, CHANNELS):
-            blocks += [nn.Conv1d(before, after, KERNEL, padding=KERNEL // 2, bias=False), nn.BatchNorm1d(after),
-                       nn.ReLU(), nn.MaxPool1d(2)]
-        self.convolutions = nn.Sequential(*blocks, nn.AdaptiveAvgPool1d(1), nn.Flatten())
+        self.convolutions = nn.Sequential(*convolution_blocks(CHANNELS), nn.AdaptiveAvgPool1d(1), nn.Flatten())
         self.head = nn.Sequential(nn.Linear(CHANNELS[-1] + 2, 32), nn.ReLU(), nn.Dropout(dropout), nn.Linear(32, 1))
         self.register_buffer('scalar_mean', torch.zeros(2))
         self.register_buffer('scalar_std', torch.ones(2))
@@ -75,12 +79,13 @@ def predict(model, inputs):
                           for first in range(0, len(inputs), PREDICTION_BATCH)]).numpy()
 
 
-def train_cnn(settings, seed, train_inputs, train_magnitude, validation_inputs, validation_magnitude):
+def train_cnn(settings, seed, train_inputs, train_magnitude, validation_inputs, validation_magnitude,
+              network=MagnitudeCNN):
     """Trains until the validation MAE stops improving and returns the best model with its history."""
     torch.manual_seed(seed)
     train_target = torch.tensor(np.asarray(train_magnitude), dtype=torch.float32)
     validation_target = np.asarray(validation_magnitude)
-    model = MagnitudeCNN(settings.dropout)
+    model = network(settings.dropout)
     model.use_training_statistics(train_inputs, train_target)
     optimizer = torch.optim.AdamW(model.parameters(), lr=settings.learning_rate, weight_decay=settings.weight_decay)
     loss_function = nn.HuberLoss(delta=HUBER_DELTA)

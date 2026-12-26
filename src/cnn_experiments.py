@@ -8,7 +8,7 @@ import pandas as pd
 import torch
 
 from baselines import RESULTS, TUNING_WINDOW_S, WINDOWS_S, scale_flag
-from cnn import Settings, make_inputs, predict, train_cnn
+from cnn import MagnitudeCNN, Settings, make_inputs, predict, train_cnn
 from select_stead import RAW
 from split import load_part
 
@@ -17,6 +17,8 @@ MODELS = RESULTS / 'models'
 TUNING = RESULTS / 'cnn_tuning.csv'
 TUNING_SEED = 42
 SEEDS = range(5)
+LEARNING_RATES = (3e-4, 1e-3, 3e-3, 1e-2)
+RATES_BEYOND_THE_GRID = {3e-4: 1e-4, 1e-2: 3e-2}
 PARALLEL_RUNS = 3
 THREADS_PER_RUN = 3
 
@@ -40,14 +42,14 @@ def load_inputs(seconds):
     return data
 
 
-def run(settings, seconds, seed):
+def run(settings, seconds, seed, network=MagnitudeCNN):
     torch.set_num_threads(THREADS_PER_RUN)
-    model, history = train_cnn(settings, seed, *load_inputs(seconds))
+    model, history = train_cnn(settings, seed, *load_inputs(seconds), network)
     return model.state_dict(), predict(model, load_inputs(seconds)[2]), pd.DataFrame(history)
 
 
-def run_trials(pool, stage, candidates):
-    futures = [pool.submit(run, settings, TUNING_WINDOW_S, TUNING_SEED) for settings in candidates]
+def run_trials(pool, stage, candidates, network):
+    futures = [pool.submit(run, settings, TUNING_WINDOW_S, TUNING_SEED, network) for settings in candidates]
     trials = []
     for settings, future in zip(candidates, futures):
         history = future.result()[2]
@@ -63,17 +65,24 @@ def best_settings(trials):
     return Settings(**{name: best[name] for name in asdict(Settings())})
 
 
-def tune():
+def search(pool, network):
     """12 trials: first the learning rate, then dropout and weight decay, then the batch size."""
+    trials = run_trials(pool, 'learning rate', [Settings(learning_rate=rate) for rate in LEARNING_RATES], network)
+    outer_rate = RATES_BEYOND_THE_GRID.get(best_settings(trials).learning_rate)
+    if outer_rate and network is not MagnitudeCNN:
+        trials += run_trials(pool, 'learning rate', [Settings(learning_rate=outer_rate)], network)
+    best = best_settings(trials)
+    trials += run_trials(pool, 'regularisation', [
+        replace(best, dropout=dropout, weight_decay=decay)
+        for dropout in (0.0, 0.2, 0.4) for decay in (1e-4, 1e-2)
+        if (dropout, decay) != (best.dropout, best.weight_decay)], network)
+    best = best_settings(trials)
+    return trials + run_trials(pool, 'batch size', [replace(best, batch_size=size) for size in (64, 256, 512)], network)
+
+
+def tune():
     with ProcessPoolExecutor(PARALLEL_RUNS) as pool:
-        trials = run_trials(pool, 'learning rate', [Settings(learning_rate=rate) for rate in (3e-4, 1e-3, 3e-3, 1e-2)])
-        best = best_settings(trials)
-        trials += run_trials(pool, 'regularisation', [
-            replace(best, dropout=dropout, weight_decay=decay)
-            for dropout in (0.0, 0.2, 0.4) for decay in (1e-4, 1e-2)
-            if (dropout, decay) != (best.dropout, best.weight_decay)])
-        best = best_settings(trials)
-        trials += run_trials(pool, 'batch size', [replace(best, batch_size=size) for size in (64, 256, 512)])
+        trials = search(pool, MagnitudeCNN)
     pd.DataFrame(trials).round(5).to_csv(TUNING, index=False)
     print('chosen:', best_settings(trials))
 

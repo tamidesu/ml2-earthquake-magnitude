@@ -24,6 +24,8 @@ Mean absolute error in magnitude units, first 3 seconds, final test:
   includes zero). A network trained on QZ alone reaches 0.248.
 - Training on STEAD clearly helps on QZ when only 5 or 10 local earthquakes are available. From 20 on, a straight line from local
   peak velocity to magnitude is not provably worse.
+- A GRU and a self-attention network, tuned in the same way, are not better than the CNN on validation (0.290 and 0.293 against
+  0.289).
 - Strong earthquakes are underestimated, and there are few of them in the test data.
 
 ## Folders
@@ -84,6 +86,11 @@ python src/adapt_qz.py                  # correction for QZ fitted before 2025
 python src/fine_tune_qz.py tune         # settings for retraining on QZ before 2025, about 20 minutes
 python src/fine_tune_qz.py score        # retrained CNNs on QZ from 2025 on
 python src/few_earthquakes_qz.py        # STEAD against QZ-only models with 5 to 80 earthquakes, about 10 minutes
+python src/compare_networks.py tune GRU         # validation only; tuning and training take about an hour for each network
+python src/compare_networks.py train GRU
+python src/compare_networks.py tune attention
+python src/compare_networks.py train attention
+python src/compare_networks.py compare          # both networks against the CNN and B2
 
 jupyter nbconvert --to notebook --execute --inplace notebooks/*.ipynb
 ```
