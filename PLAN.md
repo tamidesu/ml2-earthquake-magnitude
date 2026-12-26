@@ -438,6 +438,22 @@ from the saved predictions of the final models. Nothing is trained or changed, a
 - Half-widths of B0 and B2 made in the same way: 0.90 and 0.69. CNN at 1, 2 and 3 s: 0.70, 0.66 and 0.65.
 - Second version, margins by scale: 91.9% on STEAD test, 88.1% on QZ mb.
 
+**Rules of the learning curve**, written on 26 December 2026 before the first run. Also added after the final test; the final models and
+their results do not change.
+
+- Question: is the error at 3 s limited by the amount of training data? Would more STEAD earthquakes help?
+- Sizes: 10, 25, 50 and 100% of the training earthquakes. Whole earthquakes are drawn, so all records of a drawn earthquake are used.
+  Each of the 5 seeds has its own draw, and its smaller sets lie inside its larger ones. 100% is the saved final CNN.
+- The CNN keeps its settings. For the smaller sets one epoch goes through the data 10, 4 or 2 times, so that every size gets the
+  same number of training steps between two checks of the validation error, and early stopping works in the same way.
+- B1 and B2 are trained on the same draws. B2 keeps its settings, and its number of trees is chosen on validation for each set, as before.
+- **Validation only.** STEAD test and QZ are not scored.
+- Main comparison: CNN with 100% minus CNN with 50%, paired difference of the MAE with a 95% interval over earthquakes. More data
+  **still helps** if the interval is below zero, and **usefully** only if the gain is also at least 0.01.
+- Also reported: the training error (is the network overfitting?), CNN against B2 at each size, M5+, and the result without IU.SNZO.
+- Known limits: drawing earthquakes keeps most of the stations, so the curve says nothing about new stations. The settings were
+  tuned on 100%, which can make the small sets look worse. A curve cannot prove what happens beyond 100%.
+
 **Error analysis:** largest errors plotted and inspected; error against magnitude, distance, signal-to-noise and
 station; test for shortcuts (does the error or prediction follow sensitivity or distance?).
 
