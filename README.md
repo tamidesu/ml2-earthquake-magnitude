@@ -16,7 +16,8 @@ Mean absolute error in magnitude units, first 3 seconds, final test:
 | B2: gradient boosting on eight features | 0.259 | 0.397 |
 | CNN, mean over 5 seeds | 0.260 | 0.348 |
 
-- The CNN and gradient boosting are equally good on STEAD and make nearly the same mistakes.
+- The CNN and gradient boosting are equally good on STEAD and make nearly the same mistakes. RMSE gives the same picture (0.342 and
+  0.346).
 - Two seconds of signal are almost as good as three.
 - On QZ all models predict too low. An offset learned from QZ earthquakes before 2025 reduces the CNN error on later records
   from 0.318 to 0.237. A constant has 0.374.

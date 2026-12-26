@@ -3,7 +3,7 @@
 **Title:** How much can the first 3 seconds tell us? Single-station earthquake magnitude estimation from the
 vertical P-wave, and its transfer from STEAD to Kazakhstan's QZ network
 
-**Status:** data processed, Gate 1 passed with a warning, split frozen, baselines and CNN trained and scored on validation, Gate 2 passed with a small margin; final test on STEAD and QZ done once. Models are closed: no more changes. Ablation, pick shift, QZ correction and error analysis done; comparison with a GRU and an attention network and training with weights for strong earthquakes done on validation; prediction intervals checked on STEAD test and QZ; learning curve done on validation; report drafted in `report/`, not yet matched to a rubric. Numbers below come from checks run on
+**Status:** data processed, Gate 1 passed with a warning, split frozen, baselines and CNN trained and scored on validation, Gate 2 passed with a small margin; final test on STEAD and QZ done once. Models are closed: no more changes. Ablation, pick shift, QZ correction and error analysis done; comparison with a GRU and an attention network and training with weights for strong earthquakes done on validation; prediction intervals checked on STEAD test and QZ; learning curve done on validation; report in `report/` updated with all experiments, RMSE and ethics, not yet matched to a rubric. Numbers below come from checks run on
 25 December 2026, unless marked *estimate*.
 
 ## 1. Questions and claims
