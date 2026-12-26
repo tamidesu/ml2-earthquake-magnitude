@@ -355,6 +355,27 @@ minus the QZ-only model, 95% interval over earthquakes; errors in `results/qz_fe
 - For both networks the best learning rate was 0.003, inside the grid, so no extra rate was needed.
 - M5+ (28 records, 24 earthquakes): MAE 0.57 for the CNN, 0.66 for the GRU, 0.73 for attention, 0.65 for B2. All predict too low.
 
+**Rules of the weighted training**, written on 26 December 2026 before the first run. Also added after the final test; the final
+models and their results do not change.
+
+- Question: does giving rare strong earthquakes more weight in the loss reduce their underestimation, and at what cost for the rest?
+- Weights: training magnitudes are grouped in the bins of the evaluation (2.5–3, 3–3.5, 3.5–4, 4–4.5, 4.5–5, 5+). The weight of a
+  record is (records in its bin)^−p, scaled to a mean of 1. p = 0 is the current CNN. **p = 0.5 is the main version**, p = 1
+  (every bin counts the same) is the second one. Only the main version decides, so that the better one is not picked by its result.
+- Only the loss changes: the settings of the final CNN, 5 seeds, 3 s, early stopping on the ordinary validation MAE. The settings are
+  not tuned again, and early stopping favours typical magnitudes. Both can hide a part of the effect.
+- **Validation only.** STEAD test and QZ are not scored.
+- Weighting **helps** if the paired difference in MAE on M5+ (p = 0.5 minus CNN) has a 95% interval over earthquakes below zero.
+- It is **worth its cost** only if also the MAE on all records grows by less than 0.01 and it beats the simple rival below.
+- Simple rival without training: predictions of the final CNN above the training median of their scale are stretched away from it by one
+  factor. The factor is the largest one, from 1 to 2, with which the MAE on all validation records is not above that of the weighted
+  CNN. Weighting must have the lower M5+ error at this equal cost, with an interval below zero. The factor is chosen on
+  validation, which favours the rival.
+- Also reported: B2 with the same weights, results at 4.5–5 (more records) and without IU.SNZO, bias, and at a threshold of 5.0 how many
+  M5+ records are found and how many weaker ones are wrongly called strong.
+- Known limit: validation has 28 M5+ records from 24 earthquakes, and 32 of the 149 in training come from two stations. A missing
+  difference would not prove that weighting is useless.
+
 **Error analysis:** largest errors plotted and inspected; error against magnitude, distance, signal-to-noise and
 station; test for shortcuts (does the error or prediction follow sensitivity or distance?).
 
