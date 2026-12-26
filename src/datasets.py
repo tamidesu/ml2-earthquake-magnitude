@@ -3,8 +3,8 @@ import pandas as pd
 
 from download_stead import FINISHED, WINDOWS
 from grouping import number_earthquakes, number_sites
-from pick_qz import MIN_SNR_DB, PICKS, read_counts, snr_db
-from processing import SAMPLE_RATE, ground_velocity
+from pick_qz import PICKS, read_counts
+from processing import MIN_SNR_DB, SAMPLE_RATE, ground_velocity, snr_db
 from select_qz import SELECTION as QZ_SELECTION
 from select_stead import SAMPLES_AFTER_P, SAMPLES_BEFORE_P, read_table
 from select_stead import SELECTION as STEAD_SELECTION

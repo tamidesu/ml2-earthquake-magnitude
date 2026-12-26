@@ -1,8 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from split import MAGNITUDE_BINS
-
+MAGNITUDE_BINS = [2.5, 3, 3.5, 4, 4.5, 5, 10]
 BIN_LABELS = ['2.5-3', '3-3.5', '3.5-4', '4-4.5', '4.5-5', '5+']
 BOOTSTRAP_ROUNDS = 2000
 SEED = 42

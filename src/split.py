@@ -2,12 +2,12 @@ import numpy as np
 import pandas as pd
 
 from datasets import load_stead
+from evaluation import MAGNITUDE_BINS
 from select_stead import RAW
 
 SPLIT = RAW.parents[1] / 'splits' / 'stead_split.csv'
 HELD_OUT_SHARE = 0.1
 CANDIDATE_SEEDS = range(200)
-MAGNITUDE_BINS = [2.5, 3, 3.5, 4, 4.5, 5, 10]
 
 
 def split_by_site_and_earthquake(records, seed):
