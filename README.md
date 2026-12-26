@@ -36,16 +36,48 @@ Mean absolute error in magnitude units, first 3 seconds, final test:
   only 27% of the 19 M5+ records on STEAD. With an offset and a width learned from earlier QZ records, ±0.50 covers 89.4% on QZ
   from 2025 on (89 records).
 
+## Demo
+
+A web page and an API that estimate the magnitude and its 90% interval after 1, 2 and 3 seconds. The six example earthquakes
+were not used in training. It needs no data download.
+
+**Research demo, not for real warnings.** The limits are in [MODEL_CARD.md](MODEL_CARD.md).
+
+With Docker:
+
+```powershell
+docker build -t magnitude-demo .
+docker run --rm -p 8000:8000 magnitude-demo
+```
+
+Or with Python, after the setup below:
+
+```powershell
+python -m uvicorn api:app --app-dir src --port 8000
+```
+
+Then open http://localhost:8000. The API documentation is at http://localhost:8000/docs.
+
+| Address | Answer |
+|---|---|
+| `POST /predict` | Magnitude and 90% interval for each window the signal covers, with warnings |
+| `GET /examples` | The six example records |
+| `GET /health` | Whether the service is ready |
+
+The service uses the same processing code as the experiments, and a test compares its answers with the saved predictions. GitHub
+runs all tests and builds and starts the Docker image for every pull request.
+
 ## Folders
 
 | Folder | Content |
 |---|---|
-| `src/` | Download, processing, split, models, evaluation |
+| `src/` | Download, processing, split, models, evaluation, demo service |
+| `demo/` | Example records and interval widths for the demo |
 | `notebooks/` | `01_data`, `02_baselines`, `03_cnn`, `04_final_evaluation`, `05_experiments` |
 | `results/` | Tables, saved predictions, CNN weights and figures |
 | `splits/` | The frozen split of STEAD |
 | `annotations/` | P picks on QZ and their six manual corrections with reasons |
-| `tests/` | Checks of the split, processing, features, models and tables |
+| `tests/` | Checks of the split, processing, features, models, tables and the demo |
 | `report/` | Report as Word and PDF |
 | `data/` | Raw and processed waveforms, about 0.7 GB, not part of the hand-in |
 
@@ -64,7 +96,8 @@ The notebooks and tables can be read without the data. To run them again, build 
 
 ## Reproducing the results
 
-Run from the project folder in this order. The first step needs the STEAD metadata file `data/raw/stead_metadata.csv`.
+Run from the project folder in this order. The first step downloads the STEAD metadata (about 0.4 GB) if
+`data/raw/stead_metadata.csv` does not exist.
 
 ```powershell
 # Data
@@ -105,6 +138,7 @@ python src/learning_curve.py train              # validation only; 10, 25 and 50
 python src/learning_curve.py compare
 python src/learning_curve.py finer              # the 10% size with more frequent validation checks
 python src/prediction_intervals.py              # 90% intervals and their coverage, from the saved predictions
+python src/prepare_demo.py                      # examples and interval widths for the demo
 
 jupyter nbconvert --to notebook --execute --inplace notebooks/*.ipynb
 ```
@@ -122,5 +156,5 @@ data is not scored again by accident. Seeds are fixed. A CNN trained with anothe
 
 ## Use of AI tools
 
-Claude Code (Anthropic) was used to plan the project, to write and run the code, to review the automatic P picks on QZ and to
-draft the report.
+Claude Code (Anthropic) was used to plan the project, to write and run the code, to review the automatic P picks on QZ, to
+build the demo and to draft the report.

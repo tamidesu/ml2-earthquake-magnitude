@@ -4,16 +4,15 @@ from obspy import UTCDateTime, read
 
 from download_qz import SECONDS_AROUND_P, WAVEFORMS
 from picking import pick_p
-from processing import SAMPLE_RATE, causal_bandpass
+from processing import MIN_SNR_DB, SAMPLE_RATE, causal_bandpass, snr_db
 from select_qz import SELECTION
-from select_stead import RAW, SAMPLES_BEFORE_P, read_table
+from select_stead import RAW, read_table
 
 ANNOTATIONS = RAW.parents[1] / 'annotations'
 CORRECTIONS = ANNOTATIONS / 'qz_corrections.csv'
 PICKS = ANNOTATIONS / 'qz_picks.csv'
 NOISE_S = (-35, -12)
 SEARCH_S = (-10, 8)
-MIN_SNR_DB = 10
 
 
 def read_counts(record, predicted_p_time):
@@ -26,12 +25,6 @@ def read_counts(record, predicted_p_time):
     if min(predicted, trace.stats.npts - predicted) < (SECONDS_AROUND_P - 1) * SAMPLE_RATE:
         return None
     return trace.data.astype(float), predicted
-
-
-def snr_db(velocity, onset):
-    noise = velocity[onset - SAMPLES_BEFORE_P:onset - 50]
-    signal = velocity[onset:onset + SAMPLE_RATE]
-    return 20 * np.log10(signal.std() / noise.std())
 
 
 def pick_record(record, predicted_p_time, corrected_s):

@@ -1,14 +1,10 @@
---extra-index-url https://download.pytorch.org/whl/cpu
-numpy==2.2.6
-pandas==2.3.3
-scipy==1.15.3
+-r requirements-api.txt
 scikit-learn==1.7.0
-torch==2.7.1+cpu
 obspy==1.5.1
 h5py==3.16.0
 fsspec==2025.5.1
 aiohttp==3.12.13
-requests==2.32.3
 matplotlib==3.10.8
 notebook==7.3.1
 pytest==8.4.1
+httpx==0.29.0
