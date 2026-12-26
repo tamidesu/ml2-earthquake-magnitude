@@ -3,7 +3,7 @@
 **Title:** How much can the first 3 seconds tell us? Single-station earthquake magnitude estimation from the
 vertical P-wave, and its transfer from STEAD to Kazakhstan's QZ network
 
-**Status:** data processed, Gate 1 passed with a warning, split frozen, baselines and CNN trained and scored on validation, Gate 2 passed with a small margin; final test on STEAD and QZ done once. Models are closed: no more changes. Ablation, pick shift, QZ correction and error analysis done; comparison with a GRU and an attention network done on validation; report drafted in `report/`, not yet matched to a rubric. Numbers below come from checks run on
+**Status:** data processed, Gate 1 passed with a warning, split frozen, baselines and CNN trained and scored on validation, Gate 2 passed with a small margin; final test on STEAD and QZ done once. Models are closed: no more changes. Ablation, pick shift, QZ correction and error analysis done; comparison with a GRU and an attention network and training with weights for strong earthquakes done on validation; report drafted in `report/`, not yet matched to a rubric. Numbers below come from checks run on
 25 December 2026, unless marked *estimate*.
 
 ## 1. Questions and claims
@@ -375,6 +375,27 @@ models and their results do not change.
   M5+ records are found and how many weaker ones are wrongly called strong.
 - Known limit: validation has 28 M5+ records from 24 earthquakes, and 32 of the 149 in training come from two stations. A missing
   difference would not prove that weighting is useless.
+
+**Results of the weighted training**, validation, 3 s, 5 seeds, 26 December 2026:
+
+| Model | MAE, all 3,904 | MAE, M5+ (28) | Bias, M5+ | M5+ minus unweighted (95% interval) |
+|---|---|---|---|---|
+| CNN | 0.289 | 0.571 | −0.56 | – |
+| CNN, p = 0.5 (main) | 0.292 | 0.473 | −0.44 | −0.098 (−0.139 to −0.061) |
+| CNN stretched by 1.18, same cost | 0.292 | 0.454 | −0.31 | −0.117 (−0.183 to −0.041) |
+| CNN, p = 1 | 0.301 | 0.439 | −0.39 | −0.132 (−0.190 to −0.078) |
+| CNN stretched by 1.34, same cost | 0.301 | 0.490 | −0.08 | −0.081 (−0.221 to 0.069) |
+| B2 | 0.297 | 0.649 | −0.65 | – |
+| B2, p = 0.5 | 0.300 | 0.496 | −0.48 | −0.153 (−0.197 to −0.103) |
+| B2, p = 1 | 0.313 | 0.426 | −0.38 | −0.223 (−0.276 to −0.162) |
+
+- **Weighting helps, but is not worth it by the rule.** p = 0.5 passes the first two conditions and fails the third: against the
+  stretch its M5+ error is 0.019 higher (−0.039 to 0.073).
+- p = 1 costs 0.012 on all records, above the limit of 0.01. At 4.5–5 it beats its stretch (−0.055, −0.081 to −0.028), but it was not
+  the main version.
+- Without IU.SNZO the picture is the same: M5+ 0.513 for the CNN, 0.409 with p = 0.5, 0.383 for the stretch.
+- Threshold 5.0, mean over seeds: the CNN finds 9 of 28 M5+ records and wrongly calls 1.4 weaker ones strong; p = 0.5 13.2 and 3.0;
+  its stretch 17.0 and 10.8; p = 1 16.0 and 10.2.
 
 **Error analysis:** largest errors plotted and inspected; error against magnitude, distance, signal-to-noise and
 station; test for shortcuts (does the error or prediction follow sensitivity or distance?).

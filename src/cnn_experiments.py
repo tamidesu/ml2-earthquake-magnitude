@@ -42,9 +42,9 @@ def load_inputs(seconds):
     return data
 
 
-def run(settings, seconds, seed, network=MagnitudeCNN):
+def run(settings, seconds, seed, network=MagnitudeCNN, weight_power=0):
     torch.set_num_threads(THREADS_PER_RUN)
-    model, history = train_cnn(settings, seed, *load_inputs(seconds), network)
+    model, history = train_cnn(settings, seed, *load_inputs(seconds), network, weight_power)
     return model.state_dict(), predict(model, load_inputs(seconds)[2]), pd.DataFrame(history)
 
 

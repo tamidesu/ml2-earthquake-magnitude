@@ -27,6 +27,8 @@ Mean absolute error in magnitude units, first 3 seconds, final test:
 - A GRU and a self-attention network, tuned in the same way, are not better than the CNN on validation (0.290 and 0.293 against
   0.289).
 - Strong earthquakes are underestimated, and there are few of them in the test data.
+- Giving rare strong earthquakes more weight in training lowers the M5+ error on validation from 0.571 to 0.473 (28 records), but a
+  simple stretch of the predictions does as well at the same cost. The final CNN is therefore unchanged.
 
 ## Folders
 
@@ -91,6 +93,8 @@ python src/compare_networks.py train GRU
 python src/compare_networks.py tune attention
 python src/compare_networks.py train attention
 python src/compare_networks.py compare          # both networks against the CNN and B2
+python src/weighted_training.py train           # validation only; more weight for strong earthquakes, about 20 minutes
+python src/weighted_training.py compare
 
 jupyter nbconvert --to notebook --execute --inplace notebooks/*.ipynb
 ```

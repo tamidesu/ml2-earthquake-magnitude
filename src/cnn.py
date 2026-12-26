@@ -2,9 +2,11 @@ import copy
 from dataclasses import dataclass
 
 import numpy as np
+import pandas as pd
 import torch
 from torch import nn
 
+from evaluation import magnitude_bin
 from processing import SAMPLE_RATE
 from select_stead import SAMPLES_BEFORE_P
 
@@ -79,16 +81,24 @@ def predict(model, inputs):
                           for first in range(0, len(inputs), PREDICTION_BATCH)]).numpy()
 
 
+def magnitude_weights(magnitude, power):
+    """Records from a magnitude bin with few records get more weight. Power 0 gives every record the weight 1."""
+    bins = pd.Series(magnitude_bin(np.asarray(magnitude)))
+    weights = bins.map(bins.value_counts()).astype(float).to_numpy() ** -power
+    return weights / weights.mean()
+
+
 def train_cnn(settings, seed, train_inputs, train_magnitude, validation_inputs, validation_magnitude,
-              network=MagnitudeCNN):
+              network=MagnitudeCNN, weight_power=0):
     """Trains until the validation MAE stops improving and returns the best model with its history."""
     torch.manual_seed(seed)
     train_target = torch.tensor(np.asarray(train_magnitude), dtype=torch.float32)
+    train_weight = torch.tensor(magnitude_weights(train_magnitude, weight_power), dtype=torch.float32)
     validation_target = np.asarray(validation_magnitude)
     model = network(settings.dropout)
     model.use_training_statistics(train_inputs, train_target)
     optimizer = torch.optim.AdamW(model.parameters(), lr=settings.learning_rate, weight_decay=settings.weight_decay)
-    loss_function = nn.HuberLoss(delta=HUBER_DELTA)
+    loss_function = nn.HuberLoss(delta=HUBER_DELTA, reduction='none')
 
     history, best_mae, best_state = [], np.inf, None
     for epoch in range(1, MAX_EPOCHS + 1):
@@ -96,7 +106,7 @@ def train_cnn(settings, seed, train_inputs, train_magnitude, validation_inputs, 
         total_loss = 0
         for batch in torch.randperm(len(train_target)).split(settings.batch_size):
             optimizer.zero_grad()
-            loss = loss_function(model(train_inputs[batch]), train_target[batch])
+            loss = (train_weight[batch] * loss_function(model(train_inputs[batch]), train_target[batch])).mean()
             loss.backward()
             optimizer.step()
             total_loss += loss.item() * len(batch)
