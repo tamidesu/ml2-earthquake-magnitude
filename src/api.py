@@ -12,7 +12,6 @@ from service import EXAMPLES, MagnitudeService, UnusableSignal
 
 PAGE = Path(__file__).with_name('demo_page.html')
 LONGEST_SIGNAL = 60_000
-NOTICE = 'Research demo, not for real warnings. Strong earthquakes are underestimated.'
 
 
 class Signal(BaseModel):
@@ -37,7 +36,6 @@ class Answer(BaseModel):
     estimates: list[Estimate]
     interval: str = '90%'
     warnings: list[str]
-    notice: str = NOTICE
 
 
 @asynccontextmanager
@@ -48,7 +46,7 @@ async def lifespan(app):
     yield
 
 
-app = FastAPI(title='Magnitude from the first 3 seconds', description=NOTICE, version='1.0.0', lifespan=lifespan)
+app = FastAPI(title='Magnitude from the first 3 seconds', version='1.0.0', lifespan=lifespan)
 
 
 @app.get('/', include_in_schema=False)

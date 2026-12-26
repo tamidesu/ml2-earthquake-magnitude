@@ -79,4 +79,5 @@ def test_signals_unlike_the_training_data_get_a_warning(client):
 
 def test_page_and_health(client):
     assert client.get('/health').json() == {'status': 'ok', 'windows_s': [1, 2, 3]}
-    assert 'not for real warnings' in client.get('/').text
+    assert 'Magnitude from the first 3 seconds' in client.get('/').text
+    assert 'not for real warnings' not in client.get('/').text + client.get('/openapi.json').text
