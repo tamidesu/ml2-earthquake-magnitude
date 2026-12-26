@@ -3,7 +3,7 @@
 **Title:** How much can the first 3 seconds tell us? Single-station earthquake magnitude estimation from the
 vertical P-wave, and its transfer from STEAD to Kazakhstan's QZ network
 
-**Status:** data processed, Gate 1 passed with a warning, split frozen, baselines and CNN trained and scored on validation, Gate 2 passed with a small margin; final test on STEAD and QZ done once. Models are closed: no more changes. Ablation, pick shift, QZ correction and error analysis done; comparison with a GRU and an attention network and training with weights for strong earthquakes done on validation; report drafted in `report/`, not yet matched to a rubric. Numbers below come from checks run on
+**Status:** data processed, Gate 1 passed with a warning, split frozen, baselines and CNN trained and scored on validation, Gate 2 passed with a small margin; final test on STEAD and QZ done once. Models are closed: no more changes. Ablation, pick shift, QZ correction and error analysis done; comparison with a GRU and an attention network and training with weights for strong earthquakes done on validation; prediction intervals checked on STEAD test and QZ; report drafted in `report/`, not yet matched to a rubric. Numbers below come from checks run on
 25 December 2026, unless marked *estimate*.
 
 ## 1. Questions and claims
@@ -418,6 +418,25 @@ from the saved predictions of the final models. Nothing is trained or changed, a
 - Known limits: validation was also used to choose settings and epochs, so its errors can be slightly too small. The method assumes that
   new records resemble the validation ones, which is not true for new stations or QZ. IU.SNZO (344 validation records with
   large errors) can make the widths too large, so the result without it is reported as well.
+
+**Results of the prediction intervals**, CNN, 3 s, 26 December 2026 (one width, coverage with 95% interval over earthquakes):
+
+| Data | Width from | Interval | Coverage |
+|---|---|---|---|
+| STEAD test, 4,853 | STEAD validation (main) | ±0.65 | 93.9% (93.3 to 94.6) |
+| STEAD test, 4,853 | validation without IU.SNZO | ±0.52 | 87.8% (86.9 to 88.7) |
+| QZ mb, 214 | STEAD validation | ±0.65 | 91.0% (87.1 to 94.4) |
+| QZ mb, 214 | validation without IU.SNZO | ±0.52 | 78.1% (72.7 to 83.2) |
+| QZ mb from 2025, 89 | offset, STEAD validation | ±0.65 | 98.2% (96.0 to 99.8) |
+| QZ mb from 2025, 89 | offset and width from QZ before 2025 (main) | ±0.50 | 89.4% (82.5 to 95.4) |
+
+- STEAD: above the 87–93% called good, so the interval is too wide. IU.SNZO causes 55% of the validation errors outside the interval.
+- QZ with the STEAD width: the expected loss of coverage did not appear on average, because IU.SNZO makes the interval wide. All misses
+  have the true magnitude above the interval; at M4.5–5 72% are covered.
+- QZ after local correction: compatible with 90%.
+- By magnitude on STEAD: 97% at M2.5–3, 82% at M4–4.5, 77% at M4.5–5, 27% at M5+ (19 records).
+- Half-widths of B0 and B2 made in the same way: 0.90 and 0.69. CNN at 1, 2 and 3 s: 0.70, 0.66 and 0.65.
+- Second version, margins by scale: 91.9% on STEAD test, 88.1% on QZ mb.
 
 **Error analysis:** largest errors plotted and inspected; error against magnitude, distance, signal-to-noise and
 station; test for shortcuts (does the error or prediction follow sensitivity or distance?).
