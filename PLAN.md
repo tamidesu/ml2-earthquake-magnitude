@@ -397,6 +397,28 @@ models and their results do not change.
 - Threshold 5.0, mean over seeds: the CNN finds 9 of 28 M5+ records and wrongly calls 1.4 weaker ones strong; p = 0.5 13.2 and 3.0;
   its stretch 17.0 and 10.8; p = 1 16.0 and 10.2.
 
+**Rules of the prediction intervals**, written on 26 December 2026 before any coverage was computed. Also added after the final test,
+from the saved predictions of the final models. Nothing is trained or changed, and no model is chosen by the result.
+
+- Question: how wide must an interval around the prediction be to contain the catalogue magnitude in 90% of cases, and does a width
+  learned on STEAD validation still hold on unseen stations and in Kazakhstan?
+- Method: split conformal prediction. **Main version:** prediction ± one width, the same for all records. The width is the
+  k-th smallest absolute error on validation, k = ceil(0.9 × (n + 1)). Each CNN seed has its own width; results are means over seeds.
+- Second version: separate margins below and above, for each magnitude scale (5% of validation errors outside on each side).
+  It is only reported.
+- STEAD: widths from validation, coverage on the 4,853 test records. The main window is 3 s; 1 and 2 s show how the interval shrinks with
+  time. Coverage from 87% to 93% is called good. The 95% interval of the coverage is given over earthquakes and over sites.
+- Usefulness: the CNN interval is compared in width with the intervals of B0 and B2 made in the same way.
+- QZ mb with STEAD widths: 214 records. Less than 90% is expected, because the predictions are too low there.
+- QZ after local correction: offset from the 125 records before 2025, coverage on the 89 records from 2025. **Main version:** width
+  from the errors of the same 125 records after the offset. Also reported: the STEAD width around the corrected prediction. With 89
+  records the coverage can only be called compatible or not compatible with 90%.
+- Coverage is also given by magnitude bin and scale. 90% holds on average at best, not for every magnitude: strong earthquakes are
+  expected to be covered less often.
+- Known limits: validation was also used to choose settings and epochs, so its errors can be slightly too small. The method assumes that
+  new records resemble the validation ones, which is not true for new stations or QZ. IU.SNZO (344 validation records with
+  large errors) can make the widths too large, so the result without it is reported as well.
+
 **Error analysis:** largest errors plotted and inspected; error against magnitude, distance, signal-to-noise and
 station; test for shortcuts (does the error or prediction follow sensitivity or distance?).
 
