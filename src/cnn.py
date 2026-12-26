@@ -89,7 +89,7 @@ def magnitude_weights(magnitude, power):
 
 
 def train_cnn(settings, seed, train_inputs, train_magnitude, validation_inputs, validation_magnitude,
-              network=MagnitudeCNN, weight_power=0):
+              network=MagnitudeCNN, weight_power=0, patience=PATIENCE, max_epochs=MAX_EPOCHS):
     """Trains until the validation MAE stops improving and returns the best model with its history."""
     torch.manual_seed(seed)
     train_target = torch.tensor(np.asarray(train_magnitude), dtype=torch.float32)
@@ -101,7 +101,7 @@ def train_cnn(settings, seed, train_inputs, train_magnitude, validation_inputs, 
     loss_function = nn.HuberLoss(delta=HUBER_DELTA, reduction='none')
 
     history, best_mae, best_state = [], np.inf, None
-    for epoch in range(1, MAX_EPOCHS + 1):
+    for epoch in range(1, max_epochs + 1):
         model.train()
         total_loss = 0
         for batch in torch.randperm(len(train_target)).split(settings.batch_size):
@@ -114,7 +114,7 @@ def train_cnn(settings, seed, train_inputs, train_magnitude, validation_inputs, 
         history.append({'epoch': epoch, 'train_loss': total_loss / len(train_target), 'validation_mae': mae})
         if mae < best_mae:
             best_mae, best_epoch, best_state = mae, epoch, copy.deepcopy(model.state_dict())
-        elif epoch - best_epoch >= PATIENCE:
+        elif epoch - best_epoch >= patience:
             break
     model.load_state_dict(best_state)
     return model, history

@@ -29,6 +29,8 @@ Mean absolute error in magnitude units, first 3 seconds, final test:
 - Strong earthquakes are underestimated, and there are few of them in the test data.
 - Giving rare strong earthquakes more weight in training lowers the M5+ error on validation from 0.571 to 0.473 (28 records), but a
   simple stretch of the predictions does as well at the same cost. The final CNN is therefore unchanged.
+- More training data of the same kind would probably help little: going from half to all of the training earthquakes lowers the
+  CNN error on validation from 0.294 to 0.289.
 - A 90% prediction interval learned on STEAD validation is ±0.65. It covers 93.9% of the STEAD test records and 91.0% on QZ mb, but
   only 27% of the 19 M5+ records on STEAD. With an offset and a width learned from earlier QZ records, ±0.50 covers 89.4% on QZ
   from 2025 on (89 records).
@@ -98,6 +100,9 @@ python src/compare_networks.py train attention
 python src/compare_networks.py compare          # both networks against the CNN and B2
 python src/weighted_training.py train           # validation only; more weight for strong earthquakes, about 20 minutes
 python src/weighted_training.py compare
+python src/learning_curve.py train              # validation only; 10, 25 and 50% of the training earthquakes, about 20 minutes
+python src/learning_curve.py compare
+python src/learning_curve.py finer              # the 10% size with more frequent validation checks
 python src/prediction_intervals.py              # 90% intervals and their coverage, from the saved predictions
 
 jupyter nbconvert --to notebook --execute --inplace notebooks/*.ipynb

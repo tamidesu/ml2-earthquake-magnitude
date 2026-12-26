@@ -3,7 +3,7 @@
 **Title:** How much can the first 3 seconds tell us? Single-station earthquake magnitude estimation from the
 vertical P-wave, and its transfer from STEAD to Kazakhstan's QZ network
 
-**Status:** data processed, Gate 1 passed with a warning, split frozen, baselines and CNN trained and scored on validation, Gate 2 passed with a small margin; final test on STEAD and QZ done once. Models are closed: no more changes. Ablation, pick shift, QZ correction and error analysis done; comparison with a GRU and an attention network and training with weights for strong earthquakes done on validation; prediction intervals checked on STEAD test and QZ; report drafted in `report/`, not yet matched to a rubric. Numbers below come from checks run on
+**Status:** data processed, Gate 1 passed with a warning, split frozen, baselines and CNN trained and scored on validation, Gate 2 passed with a small margin; final test on STEAD and QZ done once. Models are closed: no more changes. Ablation, pick shift, QZ correction and error analysis done; comparison with a GRU and an attention network and training with weights for strong earthquakes done on validation; prediction intervals checked on STEAD test and QZ; learning curve done on validation; report drafted in `report/`, not yet matched to a rubric. Numbers below come from checks run on
 25 December 2026, unless marked *estimate*.
 
 ## 1. Questions and claims
@@ -258,7 +258,8 @@ the final models and change nothing in them.
   Central Asian STEAD offset gives 0.285.
 - The offset drifts: median CNN error −0.35 before 2025, −0.26 from 2025.
 - CNN and B2 errors correlate at 0.96. Errors do not follow the sensitivity (rank correlation 0.01 and 0.05).
-- Not done: the Pd reference (item 6), the learning curve (item 8) and the optional item 9.
+- Not done then: the Pd reference (item 6), the learning curve (item 8) and the weights of item 9. Items 8 and 9 (weights only) were
+  done later, see below.
 
 **Rules of the fine-tuning experiment**, written on 26 December 2026 before its first run. It was added after the final
 test and after the offset had been scored on the same later QZ records, so it is **exploratory**. The final models and
@@ -453,6 +454,23 @@ their results do not change.
 - Also reported: the training error (is the network overfitting?), CNN against B2 at each size, M5+, and the result without IU.SNZO.
 - Known limits: drawing earthquakes keeps most of the stations, so the curve says nothing about new stations. The settings were
   tuned on 100%, which can make the small sets look worse. A curve cannot prove what happens beyond 100%.
+
+**Results of the learning curve**, validation MAE at 3 s, mean over 5 draws, 26 December 2026:
+
+| Training earthquakes | Records | M5+ records | B1 | B2 | CNN | CNN, training error | CNN on M5+ (28) |
+|---|---|---|---|---|---|---|---|
+| 1,866 (10%) | 3,029 | 14 | 0.324 | 0.307 | 0.310 | 0.235 | 0.79 |
+| 4,666 (25%) | 7,556 | 43 | 0.323 | 0.302 | 0.300 | 0.239 | 0.79 |
+| 9,332 (50%) | 15,008 | 80 | 0.323 | 0.298 | 0.294 | 0.244 | 0.66 |
+| 18,663 (100%) | 29,988 | 149 | 0.323 | 0.297 | 0.289 | 0.245 | 0.57 |
+
+- **Main result:** 100% minus 50% is −0.0044 (−0.0058 to −0.0030). More data still helps, but not usefully by the rule. Without IU.SNZO
+  it is −0.0047 (−0.0062 to −0.0033).
+- An interval that also resamples the seeds, added after the result, is −0.0073 to −0.0016.
+- Without IU.SNZO the validation error of the full CNN is 0.243, about the same as its training error: little overfitting.
+- Check added after the results: at 10% all CNN runs were best at their first check. With a check after every pass the MAE is 0.304, and
+  CNN minus B2 is −0.003 (−0.006 to −0.000) instead of +0.004.
+- M5+ from 50% to 100%: −0.090 (−0.123 to −0.056), or −0.174 to −0.018 with the seeds resampled. One seed makes a large part of it.
 
 **Error analysis:** largest errors plotted and inspected; error against magnitude, distance, signal-to-noise and
 station; test for shortcuts (does the error or prediction follow sensitivity or distance?).
